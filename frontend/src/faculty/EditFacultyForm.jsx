@@ -140,182 +140,188 @@ export default function EditFacultyForm({
       onSubmit={handleSubmit}
       noValidate
     >
-      {Object.keys(errors).length > 0 && (
-        <div className="validation-summary" role="alert">
-          <p>Please correct the following:</p>
+      <fieldset
+        disabled={saving}
+        style={{border:0, margin:0, padding:0, minWidth:0}}
+      >
 
-          <ul>
-            {Object.entries(errors).map(([field, message]) => (
-              <li key={field}>{message}</li>
-            ))}
-          </ul>
+        {Object.keys(errors).length > 0 && (
+          <div className="validation-summary" role="alert">
+            <p>Please correct the following:</p>
+
+            <ul>
+              {Object.entries(errors).map(([field, message]) => (
+                <li key={field}>{message}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <PhotoUpload
+          firstName={values.firstName}
+          lastName={values.lastName}
+          photographPath={
+            faculty.photographPath
+              ? `/api/admin/faculty/${faculty.id}/photo`
+              : null
+          }
+          initialFile={faculty.photoFile ?? null}
+          onPhotoChange={(file) => {
+            setPhotoFile(file);
+            clearSaveFeedback();
+          }}
+        />
+
+        {photoFile && photoFile !== faculty.photoFile && (
+          <p className="photo-selection-note" role="status">
+            Selected: {photoFile.name}. This photograph has not been saved yet.
+          </p>
+        )}
+
+        <div className="form-grid">
+          <div className="form-field">
+            <label htmlFor="firstName">First name</label>
+            <input
+              id="firstName"
+              name="firstName"
+              value={values.firstName}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="lastName">Last name</label>
+            <input
+              id="lastName"
+              name="lastName"
+              value={values.lastName}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="employeeId">Employee ID</label>
+            <input
+              id="employeeId"
+              name="employeeId"
+              value={values.employeeId}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              value={values.email}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="title">Title</label>
+            <input
+              id="title"
+              name="title"
+              value={values.title}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="departmentId">Department</label>
+            <select
+              id="departmentId"
+              name="departmentId"
+              value={values.departmentId}
+              onChange={handleChange}
+              required
+            >
+              {departments.map((department) => (
+                <option key={department.id} value={department.id}>
+                  {department.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
-      )}
 
-      <PhotoUpload
-        firstName={values.firstName}
-        lastName={values.lastName}
-        photographPath={
-          faculty.photographPath
-            ? `/api/admin/faculty/${faculty.id}/photo`
-            : null
-        }
-        initialFile={faculty.photoFile ?? null}
-        onPhotoChange={(file) => {
-          setPhotoFile(file);
-          clearSaveFeedback();
-        }}
-      />
+        <div className="form-field course-selection">
+          <label htmlFor="course-select">Assigned courses</label>
 
-      {photoFile && photoFile !== faculty.photoFile && (
-        <p className="photo-selection-note" role="status">
-          Selected: {photoFile.name}. This photograph has not been saved yet.
-        </p>
-      )}
-
-      <div className="form-grid">
-        <div className="form-field">
-          <label htmlFor="firstName">First name</label>
-          <input
-            id="firstName"
-            name="firstName"
-            value={values.firstName}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-field">
-          <label htmlFor="lastName">Last name</label>
-          <input
-            id="lastName"
-            name="lastName"
-            value={values.lastName}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-field">
-          <label htmlFor="employeeId">Employee ID</label>
-          <input
-            id="employeeId"
-            name="employeeId"
-            value={values.employeeId}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-field">
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            value={values.email}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-field">
-          <label htmlFor="title">Title</label>
-          <input
-            id="title"
-            name="title"
-            value={values.title}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-field">
-          <label htmlFor="departmentId">Department</label>
           <select
-            id="departmentId"
-            name="departmentId"
-            value={values.departmentId}
-            onChange={handleChange}
-            required
+            id="course-select"
+            value=""
+            onChange={addCourse}
+            disabled={availableCourses.length === 0}
           >
-            {departments.map((department) => (
-              <option key={department.id} value={department.id}>
-                {department.name}
+            <option value="">
+              {availableCourses.length === 0
+                ? "All courses selected"
+                : "Select a course"}
+            </option>
+
+            {availableCourses.map((course) => (
+              <option key={course.id} value={course.id}>
+                {course.courseCode} — {course.name}
               </option>
             ))}
           </select>
-        </div>
-      </div>
 
-      <div className="form-field course-selection">
-        <label htmlFor="course-select">Assigned courses</label>
+          <div className="selected-courses">
+            {values.courseIds.map((courseId) => {
+              const course = courses.find((item) => item.id === courseId);
 
-        <select
-          id="course-select"
-          value=""
-          onChange={addCourse}
-          disabled={availableCourses.length === 0}
-        >
-          <option value="">
-            {availableCourses.length === 0
-              ? "All courses selected"
-              : "Select a course"}
-          </option>
+              if (!course) return null;
 
-          {availableCourses.map((course) => (
-            <option key={course.id} value={course.id}>
-              {course.courseCode} — {course.name}
-            </option>
-          ))}
-        </select>
+              return (
+                <span className="course-chip" key={course.id}>
+                  {course.courseCode} {course.name}
 
-        <div className="selected-courses">
-          {values.courseIds.map((courseId) => {
-            const course = courses.find((item) => item.id === courseId);
+                  <button
+                    type="button"
+                    aria-label={`Remove ${course.courseCode} ${course.name}`}
+                    onClick={() => removeCourse(course.id)}
+                  >
+                    ×
+                  </button>
+                </span>
+              );
+            })}
+          </div>
 
-            if (!course) return null;
-
-            return (
-              <span className="course-chip" key={course.id}>
-                {course.courseCode} {course.name}
-
-                <button
-                  type="button"
-                  aria-label={`Remove ${course.courseCode} ${course.name}`}
-                  onClick={() => removeCourse(course.id)}
-                >
-                  ×
-                </button>
-              </span>
-            );
-          })}
+          {values.courseIds.length === 0 && <p>No courses assigned.</p>}
         </div>
 
-        {values.courseIds.length === 0 && <p>No courses assigned.</p>}
-      </div>
+        {saveError && (
+          <p className="error-message" role="alert">
+            {saveError}
+          </p>
+        )}
 
-      {saveError && (
-        <p className="error-message" role="alert">
-          {saveError}
-        </p>
-      )}
+        {successMessage && (
+          <p className="success-message" role="status">
+            {successMessage}
+          </p>
+        )}
 
-      {successMessage && (
-        <p className="success-message" role="status">
-          {successMessage}
-        </p>
-      )}
+        <div className="form-actions">
+          <button type="button" onClick={onCancel} disabled={saving}>
+            Cancel
+          </button>
 
-      <div className="form-actions">
-        <button type="button" onClick={onCancel} disabled={saving}>
-          Cancel
-        </button>
-
-        <button type="submit" disabled={saving}>
-          {saving ? "Saving…" : "Save changes"}
-        </button>
-      </div>
+          <button type="submit" disabled={saving}>
+            {saving ? "Saving…" : "Save changes"}
+          </button>
+        </div>
+      </fieldset>
     </form>
   );
 }

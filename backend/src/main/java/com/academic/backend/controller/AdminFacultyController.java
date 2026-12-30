@@ -3,17 +3,11 @@ package com.academic.backend.controller;
 import com.academic.backend.dto.FacultyResponse;
 import com.academic.backend.service.FacultyService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import com.academic.backend.dto.UpdateFacultyRequest;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import com.academic.backend.service.FacultyPhotoService;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.multipart.MultipartFile;
 import com.academic.backend.dto.PhotoResponse;
 import org.springframework.core.io.Resource;
@@ -54,9 +48,10 @@ public class AdminFacultyController {
     )
     public FacultyResponse updatePhoto(
             @PathVariable Long id,
-            @RequestPart("file") MultipartFile file
+            @RequestPart("file") MultipartFile file,
+            @RequestParam("version") Long version
     ) {
-        return facultyPhotoService.updatePhoto(id, file);
+        return facultyPhotoService.updatePhoto(id, file,version);
     }
 
     @GetMapping("/{id}/photo")

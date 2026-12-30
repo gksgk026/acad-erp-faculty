@@ -3,6 +3,7 @@ package com.academic.backend.exception;
 import com.academic.backend.dto.ApiErrorResponse;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -119,5 +120,15 @@ public class GlobalExceptionHandler {
         }
 
         throw exception;
+    }
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ApiErrorResponse> handleOptimisticLock(OptimisticLockingFailureException exception) {
+        return ResponseEntity.status(409).body(
+                new ApiErrorResponse(
+                        409,
+                        "This faculty record was changed by another admin. " + "Reload it before saving again.",
+                        Map.of()
+                )
+        );
     }
 }

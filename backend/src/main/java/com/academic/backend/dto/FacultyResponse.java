@@ -4,6 +4,7 @@ import java.util.List;
 
 public record FacultyResponse(
         Long id,
+        Long version,
         String employeeId,
         String firstName,
         String lastName,

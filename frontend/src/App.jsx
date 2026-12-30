@@ -205,23 +205,25 @@ export default function App() {
       setSelectedFaculty(member);
     }
 
-    const hasNewPhoto =
-      photoFile && photoFile !== selectedFaculty.photoFile;
+    const hasNewPhoto = photoFile && photoFile !== selectedFaculty.photoFile;
 
     if (hasNewPhoto) {
       try {
-        savedFaculty = await uploadFacultyPhoto(id, photoFile);
+        savedFaculty = await uploadFacultyPhoto(id, photoFile, savedFaculty.version);
       } catch (error) {
         updateLocalState({
           ...savedFaculty,
           photoFile: selectedFaculty.photoFile ?? null,
         });
 
-        throw new Error(
-          `Faculty details were saved, but the photograph was not uploaded. ${
+        const partialError = new Error(
+          `Faculty details were saved, but the photograph upload did not complete successfully. ${
             error.message || "Please try again."
           }`
         );
+
+        partialError.savedVersion = savedFaculty.version;
+        throw partialError;
       }
     }
 

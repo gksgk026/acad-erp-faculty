@@ -2,6 +2,9 @@ package com.academic.backend.repository;
 
 import com.academic.backend.entity.Employee;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -18,5 +21,16 @@ public interface EmployeeRepository
     boolean existsByEmailIgnoreCaseAndIdNot(
             String email,
             Long id
+    );
+
+    @Modifying
+    @Query("""
+            UPDATE Employee e
+            SET e.version = e.version + 1
+            WHERE e.id = :id AND e.version = :expectedVersion
+            """)
+    int advanceVersion(
+            @Param("id") Long id,
+            @Param("expectedVersion") Long expectedVersion
     );
 }

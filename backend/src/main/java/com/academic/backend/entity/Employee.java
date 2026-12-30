@@ -19,6 +19,11 @@ public class Employee {
     @Setter(AccessLevel.NONE)
     private Long id;
 
+    @Version
+    @Column(name = "version", nullable = false)
+    @Setter(AccessLevel.NONE)
+    private Long version;
+
     @Column(name = "employee_id", nullable = false, length = 30)
     private String employeeId;
 

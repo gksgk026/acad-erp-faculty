@@ -1,3 +1,4 @@
+import { version } from "react";
 import { apiRequest } from "./apiClient.js";
 import { getCsrfToken } from "./authApi.js";
 
@@ -32,6 +33,7 @@ export async function updateFaculty(id, values) {
       [csrf.headerName]: csrf.token,
     },
     body: JSON.stringify({
+      version: values.version,
       employeeId: values.employeeId.trim(),
       firstName: values.firstName.trim(),
       lastName: values.lastName.trim(),
@@ -43,10 +45,11 @@ export async function updateFaculty(id, values) {
   });
 }
 
-export async function uploadFacultyPhoto(id, file) {
+export async function uploadFacultyPhoto(id, file, version) {
   const csrf = await getCsrfToken();
   const form = new FormData();
   form.append("file", file);
+  form.append("version",String(version));
 
   return apiRequest(`/api/admin/faculty/${id}/photo`, {
     method: "PUT",

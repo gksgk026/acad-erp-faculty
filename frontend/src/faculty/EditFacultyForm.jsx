@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, version } from "react";
 import PhotoUpload from "./PhotoUpload.jsx";
 import { validateFaculty } from "./validateFaculty.js";
 
@@ -18,6 +18,7 @@ export default function EditFacultyForm({
   const [successMessage, setSuccessMessage] = useState("");
 
   const [values, setValues] = useState({
+    version:faculty.version,
     employeeId: faculty.employeeId,
     firstName: faculty.firstName,
     lastName: faculty.lastName,
@@ -111,6 +112,7 @@ export default function EditFacultyForm({
       const savedFaculty = await onSave(values, photoFile);
 
       setValues({
+        version: savedFaculty.version,
         employeeId: savedFaculty.employeeId,
         firstName: savedFaculty.firstName,
         lastName: savedFaculty.lastName,
@@ -123,6 +125,12 @@ export default function EditFacultyForm({
       setPhotoFile(savedFaculty.photoFile ?? null);
       setSuccessMessage("Faculty details saved successfully.");
     } catch (error) {
+      if (error.savedVersion !== undefined) {
+        setValues((previous) => ({
+          ...previous,
+          version: error.savedVersion,
+        }));
+      }
       setErrors(error.fieldErrors || {});
       setSaveError(
         error instanceof Error

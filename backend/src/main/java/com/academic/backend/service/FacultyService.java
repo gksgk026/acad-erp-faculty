@@ -4,6 +4,7 @@ import com.academic.backend.dto.FacultyResponse;
 import com.academic.backend.entity.Employee;
 import com.academic.backend.repository.EmployeeRepository;
 import com.academic.backend.repository.FacultyCourseRepository;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -30,6 +31,7 @@ public class FacultyService {
     private final FacultyCourseRepository facultyCourseRepository;
     private final DepartmentRepository departmentRepository;
     private final CourseRepository courseRepository;
+    private final EntityManager entityManager;
 
     public List<FacultyResponse> getFaculty() {
         return employeeRepository.findAllByOrderByFirstNameAscLastNameAsc()
@@ -58,6 +60,13 @@ public class FacultyService {
                         HttpStatus.NOT_FOUND,
                         "Faculty member not found."
                 ));
+
+        if (!employee.getVersion().equals(request.version())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This faculty record was changed by another admin. Reload it before saving again."
+            );
+        }
 
         String employeeId = request.employeeId().trim();
         String email = request.email().trim();
@@ -104,6 +113,20 @@ public class FacultyService {
             );
         }
 
+        int updatedRows = employeeRepository.advanceVersion(
+                id, request.version()
+        );
+
+        if (updatedRows != 1) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This faculty record was changed by another admin. "
+                            + "Reload it before saving again."
+            );
+        }
+
+        entityManager.refresh(employee);
+
         facultyCourseRepository.deleteByEmployee_Id(id);
         facultyCourseRepository.flush();
 
@@ -136,6 +159,7 @@ public class FacultyService {
 
         return new FacultyResponse(
                 employee.getId(),
+                employee.getVersion(),
                 employee.getEmployeeId(),
                 employee.getFirstName(),
                 employee.getLastName(),

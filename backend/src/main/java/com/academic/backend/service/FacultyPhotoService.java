@@ -28,12 +28,19 @@ public class FacultyPhotoService {
     private final FacultyService facultyService;
 
     @Transactional
-    public FacultyResponse updatePhoto(Long id, MultipartFile file) {
+    public FacultyResponse updatePhoto(Long id, MultipartFile file, Long version) {
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Faculty member not found."
                 ));
+
+        if (!employee.getVersion().equals(version)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This faculty record was changed by another admin. " + "Reload it before saving again."
+            );
+        }
 
         String previousFilename = employee.getPhotographPath();
         String newFilename = photoStorageService.store(file);

@@ -18,9 +18,7 @@ import com.academic.backend.entity.FacultyCourse;
 import com.academic.backend.repository.CourseRepository;
 import com.academic.backend.repository.DepartmentRepository;
 
-import java.util.HashSet;
-
-import java.util.List;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -34,9 +32,42 @@ public class FacultyService {
     private final EntityManager entityManager;
 
     public List<FacultyResponse> getFaculty() {
-        return employeeRepository.findAllByOrderByFirstNameAscLastNameAsc()
-                .stream()
-                .map(this::toResponse)
+        List<Employee> employees = employeeRepository
+                .findAllByOrderByFirstNameAscLastNameAsc();
+
+        if (employees.isEmpty()) {
+            return List.of();
+        }
+
+        List<Long> employeeIds = employees.stream()
+                .map(Employee::getId)
+                .toList();
+
+        List<FacultyCourse> assignments = facultyCourseRepository
+                .findByEmployee_IdIn(employeeIds);
+
+        Map<Long, List<Long>> coursesByEmployee = new HashMap<>();
+
+        for (FacultyCourse assignment : assignments) {
+            Long employeeId = assignment.getEmployee().getId();
+            Long courseId = assignment.getCourse().getId();
+
+            coursesByEmployee
+                    .computeIfAbsent(employeeId, key -> new ArrayList<>())
+                    .add(courseId);
+        }
+
+        coursesByEmployee.values().forEach(
+                courseIds -> courseIds.sort(Long::compareTo)
+        );
+
+        return employees.stream()
+                .map(employee -> toResponse(
+                        employee,
+                        coursesByEmployee.getOrDefault(
+                                employee.getId(), List.of()
+                        )
+                ))
                 .toList();
     }
 
@@ -156,6 +187,11 @@ public class FacultyService {
                 .map(assignment -> assignment.getCourse().getId())
                 .sorted()
                 .toList();
+
+        return toResponse(employee, courseIds);
+    }
+
+    private FacultyResponse toResponse(Employee employee, List<Long> courseIds) {
 
         return new FacultyResponse(
                 employee.getId(),

@@ -105,7 +105,6 @@ VALUES
 
 INSERT INTO faculty_courses (employee_id, course_id)
 VALUES
-SOURCE /absolute/path/acad-erp-faculty/database/add_employee_version.sql;
     (1, 1),
     (1, 2),
     (2, 3),

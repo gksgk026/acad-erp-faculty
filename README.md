@@ -37,6 +37,21 @@ is not supported.
 | Frontend web server and API proxy | Nginx |
 | Containerization | Docker, Docker Compose |
 
+
+## Architecture
+
+```mermaid
+flowchart TD
+    B["Browser"] -->|"localhost:5173"| N["Nginx · React frontend"]
+    N -->|"/api/ requests"| S["Spring Boot · backend"]
+    B -->|"Google sign-in · localhost:8080"| S
+    S <-->|"Authentication"| G["Google OAuth / OIDC"]
+    S -->|"Database queries"| D["MySQL"]
+```
+
+Nginx serves the frontend and forwards API requests to Spring Boot.
+Google sign-in connects directly to the backend through port 8080.
+
 ## Engineering Decisions
 
 ### Optimistic locking: Preventing lost updates

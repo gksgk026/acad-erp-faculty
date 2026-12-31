@@ -188,10 +188,6 @@ Open http://localhost:5173 and sign in with one of these accounts.
   course assignments, and photographs.
 - **Faculty:** View their own profile and assigned courses.
 
-## Testing
-
-Manually verified login, role-based access, faculty editing, stale-update
-conflicts, photo uploads, and data persistence after backend restart.
 
 ## Useful Commands
 
